@@ -1,0 +1,222 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 4,
+  "final_space": true,
+  "console_title_template": "{{ if .Root }}⚡ {{ end }}{{ .Shell }} in {{ .Folder }}",
+  "palettes": {
+    "template": "{{ if eq .Env.NIXFROST_THEME \"light\" }}light{{ else }}dark{{ end }}",
+    "list": {
+      "dark": {
+        "nix_cobalt": "#6692E8",
+        "nix_path": "#8DC4EC",
+        "nix_prompt": "#7EBAE4",
+        "nix_git_clean": "#B4BEFE",
+        "nix_muted": "#8A9BC0",
+        "nix_dim": "#6E7FA3",
+        "nix_filler": "#5A6B8E",
+        "nix_mint": "#8FD4B6",
+        "nix_cyan": "#7BD2D6",
+        "nix_warn": "#E6C78B",
+        "nix_peach": "#E8A684",
+        "nix_violet": "#C8B8F5",
+        "nix_err": "#F094A6"
+      },
+      "light": {
+        "nix_cobalt": "#4B6EB8",
+        "nix_path": "#254E9C",
+        "nix_prompt": "#3B62B0",
+        "nix_git_clean": "#5046A8",
+        "nix_muted": "#5C6E8C",
+        "nix_dim": "#7A8BA8",
+        "nix_filler": "#8E9FBE",
+        "nix_mint": "#176E4E",
+        "nix_cyan": "#116A76",
+        "nix_warn": "#9A6100",
+        "nix_peach": "#A04318",
+        "nix_violet": "#6B3FA0",
+        "nix_err": "#C8324F"
+      }
+    }
+  },
+  "transient_prompt": {
+    "background": "transparent",
+    "foreground": "p:nix_prompt",
+    "template": "{{ if gt .Code 0 }}<p:nix_err></>{{ else }}<p:nix_prompt></>{{ end }} "
+  },
+  "secondary_prompt": {
+    "background": "transparent",
+    "foreground": "p:nix_prompt",
+    "template": " "
+  },
+  "blocks": [
+    {
+      "alignment": "left",
+      "newline": true,
+      "type": "prompt",
+      "segments": [
+        {
+          "type": "session",
+          "style": "plain",
+          "foreground": "p:nix_cobalt",
+          "template": "{{ if .SSHSession }} <b>{{ .UserName }}@{{ .HostName }}</b>{{ end }} "
+        },
+        {
+          "type": "root",
+          "style": "plain",
+          "foreground": "p:nix_err",
+          "template": "<b></b>  "
+        },
+        {
+          "type": "path",
+          "style": "plain",
+          "foreground": "p:nix_path",
+          "options": {
+            "style": "agnoster_short",
+            "max_depth": 2,
+            "hide_root_location": false,
+            "folder_icon": "…",
+            "folder_separator_icon": "/",
+            "home_icon": "~"
+          },
+          "template": " {{ if not .Writable }}<p:nix_warn></> {{ else if eq .Path \"~\" }}󰋜 {{ else }}󰉋 {{ end }}<b>{{ .Path }}</b>"
+        },
+        {
+          "type": "git",
+          "style": "plain",
+          "foreground": "p:nix_git_clean",
+          "foreground_templates": [
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}p:nix_warn{{ end }}",
+            "{{ if and (gt .Ahead 0) (gt .Behind 0) }}p:nix_violet{{ end }}",
+            "{{ if gt .Ahead 0 }}p:nix_mint{{ end }}",
+            "{{ if gt .Behind 0 }}p:nix_cyan{{ end }}"
+          ],
+          "options": {
+            "branch_icon": " ",
+            "branch_template": "{{ if gt (len .Branch) 25 }}{{ trunc 24 .Branch }}…{{ else }}{{ .Branch }}{{ end }}",
+            "fetch_status": true,
+            "fetch_stash_count": true,
+            "fetch_upstream_icon": true
+          },
+          "template": " <p:nix_dim>on</> {{ if .Upstream }}{{ .UpstreamIcon }}{{ end }}<b>{{ .HEAD }}</b>{{ if and .Upstream .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} 󰏫 {{ .Working.String }}{{ end }}{{ if .Staging.Changed }}<p:nix_mint> 󰄬 {{ .Staging.String }}</>{{ end }}{{ if gt .StashCount 0 }}<p:nix_cyan> 󰆓 {{ .StashCount }}</>{{ end }}"
+        },
+        {
+          "type": "executiontime",
+          "style": "plain",
+          "foreground": "p:nix_muted",
+          "options": {
+            "style": "roundrock",
+            "threshold": 500
+          },
+          "template": "  󱎫 {{ .FormattedMs }}"
+        }
+      ]
+    },
+    {
+      "alignment": "right",
+      "overflow": "hide",
+      "filler": "<p:nix_filler> •</>",
+      "type": "prompt",
+      "segments": [
+        {
+          "type": "nix-shell",
+          "style": "plain",
+          "foreground": "p:nix_path",
+          "template": " <b> {{ .Type }}</b> "
+        },
+        {
+          "type": "node",
+          "style": "plain",
+          "foreground": "p:nix_mint",
+          "options": {
+            "fetch_package_manager": true,
+            "npm_icon": "<p:nix_err></>",
+            "yarn_icon": "<p:nix_path></>",
+            "pnpm_icon": "<p:nix_warn></>",
+            "bun_icon": "<p:nix_peach></>"
+          },
+          "template": "  {{ if .PackageManagerIcon }}{{ .PackageManagerIcon }} {{ end }}{{ .Full }} "
+        },
+        {
+          "type": "python",
+          "style": "plain",
+          "foreground": "p:nix_warn",
+          "template": "  {{ if .Error }}{{ .Error }}{{ else }}{{ if .Venv }}{{ .Venv }} {{ end }}{{ .Full }}{{ end }} "
+        },
+        {
+          "type": "go",
+          "style": "plain",
+          "foreground": "p:nix_cyan",
+          "template": "  {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} "
+        },
+        {
+          "type": "rust",
+          "style": "plain",
+          "foreground": "p:nix_peach",
+          "template": "  {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} "
+        },
+        {
+          "type": "java",
+          "style": "plain",
+          "foreground": "p:nix_err",
+          "template": "  {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} "
+        },
+        {
+          "type": "dotnet",
+          "style": "plain",
+          "foreground": "p:nix_violet",
+          "template": "  {{ if .Unsupported }}{{ else }}{{ .Full }}{{ end }} "
+        },
+        {
+          "type": "kubectl",
+          "style": "plain",
+          "foreground": "p:nix_path",
+          "template": " 󱃾 {{ .Context }}{{ if .Namespace }} :: {{ .Namespace }}{{ end }} "
+        },
+        {
+          "type": "battery",
+          "style": "plain",
+          "foreground": "p:nix_muted",
+          "foreground_templates": [
+            "{{ if eq \"Charging\" .State.String }}p:nix_mint{{ end }}",
+            "{{ if and (eq \"Discharging\" .State.String) (le .Percentage 20) }}p:nix_err{{ end }}",
+            "{{ if and (eq \"Discharging\" .State.String) (le .Percentage 40) }}p:nix_warn{{ end }}"
+          ],
+          "options": {
+            "charged_icon": "󰁹",
+            "charging_icon": "󰂄",
+            "discharging_icon": "󰁿"
+          },
+          "template": "{{ if not .Error }} {{ if eq \"Charging\" .State.String }}{{ if le .Percentage 20 }}󰂆{{ else if le .Percentage 40 }}󰂈{{ else if le .Percentage 60 }}󰂉{{ else if le .Percentage 80 }}󰂊{{ else }}󰂅{{ end }}{{ else if le .Percentage 20 }}󰂃{{ else if le .Percentage 50 }}󰁽{{ else if le .Percentage 80 }}󰂀{{ else }}󰁹{{ end }} {{ .Percentage }}% {{ end }}"
+        },
+        {
+          "type": "time",
+          "style": "plain",
+          "foreground": "p:nix_muted",
+          "options": {
+            "time_format": "15:04"
+          },
+          "template": " 󰥔 {{ .CurrentDate | date .Format }}"
+        }
+      ]
+    },
+    {
+      "alignment": "left",
+      "newline": true,
+      "type": "prompt",
+      "segments": [
+        {
+          "type": "status",
+          "style": "plain",
+          "foreground": "p:nix_prompt",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}p:nix_err{{ end }}"
+          ],
+          "options": {
+            "always_enabled": true
+          },
+          "template": "{{ if gt .Code 0 }} {{ .Code }} {{ end }}"
+        }
+      ]
+    }
+  ]
+}
