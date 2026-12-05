@@ -22,19 +22,19 @@
         "nix_err": "#F094A6"
       },
       "light": {
-        "nix_cobalt": "#4B6EB8",
-        "nix_path": "#254E9C",
-        "nix_prompt": "#3B62B0",
-        "nix_git_clean": "#5046A8",
-        "nix_muted": "#5C6E8C",
-        "nix_dim": "#7A8BA8",
-        "nix_filler": "#8E9FBE",
-        "nix_mint": "#176E4E",
-        "nix_cyan": "#116A76",
-        "nix_warn": "#9A6100",
-        "nix_peach": "#A04318",
-        "nix_violet": "#6B3FA0",
-        "nix_err": "#C8324F"
+        "nix_cobalt": "#3E63B8",
+        "nix_path": "#1565A0",
+        "nix_prompt": "#2272B2",
+        "nix_git_clean": "#5A4FCF",
+        "nix_muted": "#5A6C8A",
+        "nix_dim": "#7688A6",
+        "nix_filler": "#98A8C2",
+        "nix_mint": "#187A46",
+        "nix_cyan": "#09708A",
+        "nix_warn": "#AA5200",
+        "nix_peach": "#B84A24",
+        "nix_violet": "#7340B5",
+        "nix_err": "#C92A4A"
       }
     }
   },
@@ -81,7 +81,7 @@
             "folder_icon": "…",
             "folder_separator_icon": "/"
           },
-          "template": " {{ if not .Writable }}<p:nix_warn></> {{ else if eq .Path \"~\" }}󰋜 {{ else }}󰉋 {{ end }}<b>{{ .Path }}</b>"
+          "template": " {{ if not .Writable }}<p:nix_warn></> {{ else if eq .Path \"~\" }} {{ else }} {{ end }}<b>{{ .Path }}</b>"
         },
         {
           "type": "git",
@@ -103,7 +103,7 @@
             "fetch_status": true,
             "fetch_upstream_icon": true
           },
-          "template": " <p:nix_dim>on</> {{ if .Upstream }}{{ .UpstreamIcon }} {{ end }}<b>{{ .HEAD }}</b>{{ if and .Upstream .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} 󰏫 {{ .Working.String }}{{ end }}{{ if .Staging.Changed }}<p:nix_mint> 󰄬 {{ .Staging.String }}</>{{ end }}{{ if .StashCount }}<p:nix_cyan> 󰆓 {{ .StashCount }}</>{{ end }}"
+          "template": " <p:nix_dim>on</> {{ if .Upstream }}{{ .UpstreamIcon }} {{ end }}<b>{{ .HEAD }}</b>{{ if and .Upstream .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }}  {{ .Working.String }}{{ end }}{{ if .Staging.Changed }}<p:nix_mint>  {{ .Staging.String }}</>{{ end }}{{ if .StashCount }}<p:nix_cyan>  {{ .StashCount }}</>{{ end }}"
         },
         {
           "type": "executiontime",
@@ -112,7 +112,7 @@
           "options": {
             "style": "roundrock"
           },
-          "template": "  󱎫 {{ .FormattedMs }}"
+          "template": "   {{ .FormattedMs }}"
         }
       ]
     },
@@ -202,7 +202,7 @@
           "options": {
             "time_format": "15:04"
           },
-          "template": " 󰥔 {{ .CurrentDate | date .Format }}"
+          "template": "  {{ .CurrentDate | date .Format }}"
         }
       ]
     },
@@ -221,7 +221,7 @@
           "options": {
             "always_enabled": true
           },
-          "template": "{{ if and .Error .Executed }} {{ .String }} {{ end }}"
+          "template": "{{ if and .Error .Executed }} {{ .String }} {{ end }}"
         }
       ]
     }
