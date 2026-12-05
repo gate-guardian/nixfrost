@@ -41,7 +41,7 @@
   "transient_prompt": {
     "foreground": "p:nix_prompt",
     "foreground_templates": [
-      "{{ if .Code }}p:nix_err{{ end }}"
+      "{{ if and .Code .Executed }}p:nix_err{{ end }}"
     ],
     "template": " "
   },
@@ -126,7 +126,7 @@
           "type": "nix-shell",
           "style": "plain",
           "foreground": "p:nix_path",
-          "template": "{{ if ne .Type \"unknown\" }} <b> {{ .Type }}</b> {{ end }}"
+          "template": "{{ if or (eq .Type \"pure\") (eq .Type \"impure\") }} <b> {{ .Type }}</b> {{ end }}"
         },
         {
           "type": "node",
@@ -216,12 +216,12 @@
           "style": "plain",
           "foreground": "p:nix_prompt",
           "foreground_templates": [
-            "{{ if .Error }}p:nix_err{{ end }}"
+            "{{ if and .Error .Executed }}p:nix_err{{ end }}"
           ],
           "options": {
             "always_enabled": true
           },
-          "template": "{{ if .Error }} {{ .String }} {{ end }}"
+          "template": "{{ if and .Error .Executed }} {{ .String }} {{ end }}"
         }
       ]
     }
