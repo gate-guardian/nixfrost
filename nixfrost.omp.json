@@ -92,12 +92,14 @@
           ],
           "options": {
             "branch_icon": " ",
+            "commit_icon": " ",
+            "tag_icon": " ",
             "branch_template": "{{ if gt (len .Branch) 25 }}{{ trunc 24 .Branch }}…{{ else }}{{ .Branch }}{{ end }}",
             "fetch_status": true,
             "fetch_stash_count": true,
             "fetch_upstream_icon": true
           },
-          "template": " <p:nix_dim>on</> {{ if .Upstream }}{{ .UpstreamIcon }}{{ end }}<b>{{ .HEAD }}</b>{{ if and .Upstream .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} 󰏫 {{ .Working.String }}{{ end }}{{ if .Staging.Changed }}<p:nix_mint> 󰄬 {{ .Staging.String }}</>{{ end }}{{ if gt .StashCount 0 }}<p:nix_cyan> 󰆓 {{ .StashCount }}</>{{ end }}"
+          "template": " <p:nix_dim>on</> {{ if and .Upstream .UpstreamIcon }}{{ .UpstreamIcon }} {{ end }}<b>{{ .HEAD }}</b>{{ if and .Upstream .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} 󰏫 {{ .Working.String }}{{ end }}{{ if .Staging.Changed }}<p:nix_mint> 󰄬 {{ .Staging.String }}</>{{ end }}{{ if gt .StashCount 0 }}<p:nix_cyan> 󰆓 {{ .StashCount }}</>{{ end }}"
         },
         {
           "type": "executiontime",
