@@ -82,6 +82,11 @@ export NIXFROST_THEME=light
 set -gx NIXFROST_THEME light
 ```
 
+```nix
+# Home Manager (home.nix)
+home.sessionVariables.NIXFROST_THEME = "light";
+```
+
 ## License
 
 [MIT](./LICENSE)

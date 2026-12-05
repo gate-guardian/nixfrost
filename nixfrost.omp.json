@@ -4,7 +4,7 @@
   "final_space": true,
   "console_title_template": "{{ if .Root }}⚡ {{ end }}{{ .Shell }} in {{ .Folder }}",
   "palettes": {
-    "template": "{{ if eq .Env.NIXFROST_THEME \"light\" }}light{{ else }}dark{{ end }}",
+    "template": "{{ if eq (lower .Env.NIXFROST_THEME) \"light\" }}light{{ else }}dark{{ end }}",
     "list": {
       "dark": {
         "nix_cobalt": "#6692E8",
@@ -41,7 +41,10 @@
   "transient_prompt": {
     "background": "transparent",
     "foreground": "p:nix_prompt",
-    "template": "{{ if gt .Code 0 }}<p:nix_err></>{{ else }}<p:nix_prompt></>{{ end }} "
+    "foreground_templates": [
+      "{{ if ne .Code 0 }}p:nix_err{{ end }}"
+    ],
+    "template": " "
   },
   "secondary_prompt": {
     "background": "transparent",
@@ -64,7 +67,7 @@
           "type": "root",
           "style": "plain",
           "foreground": "p:nix_err",
-          "template": "<b></b>  "
+          "template": "<b></b> "
         },
         {
           "type": "path",
@@ -73,10 +76,8 @@
           "options": {
             "style": "agnoster_short",
             "max_depth": 2,
-            "hide_root_location": false,
             "folder_icon": "…",
-            "folder_separator_icon": "/",
-            "home_icon": "~"
+            "folder_separator_icon": "/"
           },
           "template": " {{ if not .Writable }}<p:nix_warn></> {{ else if eq .Path \"~\" }}󰋜 {{ else }}󰉋 {{ end }}<b>{{ .Path }}</b>"
         },
@@ -85,29 +86,29 @@
           "style": "plain",
           "foreground": "p:nix_git_clean",
           "foreground_templates": [
-            "{{ if or (.Working.Changed) (.Staging.Changed) }}p:nix_warn{{ end }}",
-            "{{ if and (gt .Ahead 0) (gt .Behind 0) }}p:nix_violet{{ end }}",
-            "{{ if gt .Ahead 0 }}p:nix_mint{{ end }}",
-            "{{ if gt .Behind 0 }}p:nix_cyan{{ end }}"
+            "{{ if or .Working.Unmerged .Staging.Unmerged }}p:nix_err{{ end }}",
+            "{{ if or .Working.Changed .Staging.Changed }}p:nix_warn{{ end }}",
+            "{{ if and .Ahead .Behind }}p:nix_violet{{ end }}",
+            "{{ if .Ahead }}p:nix_mint{{ end }}",
+            "{{ if .Behind }}p:nix_cyan{{ end }}"
           ],
           "options": {
             "branch_icon": " ",
             "commit_icon": " ",
             "tag_icon": " ",
-            "branch_template": "{{ if gt (len .Branch) 25 }}{{ trunc 24 .Branch }}…{{ else }}{{ .Branch }}{{ end }}",
+            "branch_template": "{{ truncE 25 .Branch }}",
             "fetch_status": true,
             "fetch_stash_count": true,
             "fetch_upstream_icon": true
           },
-          "template": " <p:nix_dim>on</> {{ if and .Upstream .UpstreamIcon }}{{ .UpstreamIcon }} {{ end }}<b>{{ .HEAD }}</b>{{ if and .Upstream .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} 󰏫 {{ .Working.String }}{{ end }}{{ if .Staging.Changed }}<p:nix_mint> 󰄬 {{ .Staging.String }}</>{{ end }}{{ if gt .StashCount 0 }}<p:nix_cyan> 󰆓 {{ .StashCount }}</>{{ end }}"
+          "template": " <p:nix_dim>on</> {{ if .Upstream }}{{ .UpstreamIcon }} {{ end }}<b>{{ .HEAD }}</b>{{ if and .Upstream .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} 󰏫 {{ .Working.String }}{{ end }}{{ if .Staging.Changed }}<p:nix_mint> 󰄬 {{ .Staging.String }}</>{{ end }}{{ if .StashCount }}<p:nix_cyan> 󰆓 {{ .StashCount }}</>{{ end }}"
         },
         {
           "type": "executiontime",
           "style": "plain",
           "foreground": "p:nix_muted",
           "options": {
-            "style": "roundrock",
-            "threshold": 500
+            "style": "roundrock"
           },
           "template": "  󱎫 {{ .FormattedMs }}"
         }
@@ -116,14 +117,14 @@
     {
       "alignment": "right",
       "overflow": "hide",
-      "filler": "<p:nix_filler> •</>",
+      "filler": "{{ if not .Overflow }}<p:nix_filler> •</>{{ end }}",
       "type": "prompt",
       "segments": [
         {
           "type": "nix-shell",
           "style": "plain",
           "foreground": "p:nix_path",
-          "template": " <b> {{ .Type }}</b> "
+          "template": "{{ if ne .Type \"unknown\" }} <b> {{ .Type }}</b> {{ end }}"
         },
         {
           "type": "node",
@@ -148,19 +149,19 @@
           "type": "go",
           "style": "plain",
           "foreground": "p:nix_cyan",
-          "template": "  {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} "
+          "template": "  {{ or .Error .Full }} "
         },
         {
           "type": "rust",
           "style": "plain",
           "foreground": "p:nix_peach",
-          "template": "  {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} "
+          "template": "  {{ or .Error .Full }} "
         },
         {
           "type": "java",
           "style": "plain",
           "foreground": "p:nix_err",
-          "template": "  {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} "
+          "template": "  {{ or .Error .Full }} "
         },
         {
           "type": "dotnet",
@@ -172,23 +173,18 @@
           "type": "kubectl",
           "style": "plain",
           "foreground": "p:nix_path",
-          "template": " 󱃾 {{ .Context }}{{ if .Namespace }} :: {{ .Namespace }}{{ end }} "
+          "template": " 󱃾 {{ truncE 20 .Context }}{{ if and .Namespace (ne .Namespace \"default\") }}/{{ .Namespace }}{{ end }} "
         },
         {
           "type": "battery",
           "style": "plain",
           "foreground": "p:nix_muted",
           "foreground_templates": [
-            "{{ if eq \"Charging\" .State.String }}p:nix_mint{{ end }}",
-            "{{ if and (eq \"Discharging\" .State.String) (le .Percentage 20) }}p:nix_err{{ end }}",
-            "{{ if and (eq \"Discharging\" .State.String) (le .Percentage 40) }}p:nix_warn{{ end }}"
+            "{{ if eq .State.String \"Charging\" }}p:nix_mint{{ end }}",
+            "{{ if and (eq .State.String \"Discharging\") (le .Percentage 20) }}p:nix_err{{ end }}",
+            "{{ if and (eq .State.String \"Discharging\") (le .Percentage 40) }}p:nix_warn{{ end }}"
           ],
-          "options": {
-            "charged_icon": "󰁹",
-            "charging_icon": "󰂄",
-            "discharging_icon": "󰁿"
-          },
-          "template": "{{ if not .Error }} {{ if eq \"Charging\" .State.String }}{{ if le .Percentage 20 }}󰂆{{ else if le .Percentage 40 }}󰂈{{ else if le .Percentage 60 }}󰂉{{ else if le .Percentage 80 }}󰂊{{ else }}󰂅{{ end }}{{ else if le .Percentage 20 }}󰂃{{ else if le .Percentage 50 }}󰁽{{ else if le .Percentage 80 }}󰂀{{ else }}󰁹{{ end }} {{ .Percentage }}% {{ end }}"
+          "template": "{{ $s := .State.String }}{{ $p := .Percentage }}{{ if and (ne $s \"Full\") (or (lt $p 100) (eq $s \"Discharging\")) }} {{ index (ternary (list \"󰂆\" \"󰂈\" \"󰂉\" \"󰂊\" \"󰂅\") (list \"󰂃\" \"󰁼\" \"󰁾\" \"󰂀\" \"󰁹\") (eq $s \"Charging\")) (min 4 (div $p 20)) }} {{ $p }}% {{ end }}"
         },
         {
           "type": "time",
@@ -211,12 +207,12 @@
           "style": "plain",
           "foreground": "p:nix_prompt",
           "foreground_templates": [
-            "{{ if gt .Code 0 }}p:nix_err{{ end }}"
+            "{{ if .Error }}p:nix_err{{ end }}"
           ],
           "options": {
             "always_enabled": true
           },
-          "template": "{{ if gt .Code 0 }} {{ .Code }} {{ end }}"
+          "template": "{{ if .Error }} {{ .Code }} {{ end }}"
         }
       ]
     }
