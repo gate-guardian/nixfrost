@@ -193,7 +193,7 @@
             "duration": "1m",
             "strategy": "device"
           },
-          "template": "{{ $s := .State.String }}{{ $p := .Percentage }}{{ if and (ne $s \"Full\") (or (lt $p 100) (eq $s \"Discharging\")) }} {{ index (ternary (list \"󰂆\" \"󰂈\" \"󰂉\" \"󰂊\" \"󰂅\") (list \"󰂃\" \"󰁼\" \"󰁾\" \"󰂀\" \"󰁹\") (eq $s \"Charging\")) (min 4 (div (sub $p 1) 20)) }} {{ $p }}% {{ end }}"
+          "template": "{{ $s := .State.String }}{{ $p := .Percentage }}{{ if or (eq $s \"Discharging\") (and (eq $s \"Charging\") (lt $p 100)) }} {{ index (ternary (list \"󰂆\" \"󰂈\" \"󰂉\" \"󰂊\" \"󰂅\") (list \"󰂃\" \"󰁼\" \"󰁾\" \"󰂀\" \"󰁹\") (eq $s \"Charging\")) (min 4 (div (sub $p 1) 20)) }} {{ $p }}% {{ end }}"
         },
         {
           "type": "time",
