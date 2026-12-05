@@ -39,15 +39,13 @@
     }
   },
   "transient_prompt": {
-    "background": "transparent",
     "foreground": "p:nix_prompt",
     "foreground_templates": [
-      "{{ if ne .Code 0 }}p:nix_err{{ end }}"
+      "{{ if .Code }}p:nix_err{{ end }}"
     ],
     "template": " "
   },
   "secondary_prompt": {
-    "background": "transparent",
     "foreground": "p:nix_prompt",
     "template": " "
   },
@@ -61,6 +59,10 @@
           "type": "session",
           "style": "plain",
           "foreground": "p:nix_cobalt",
+          "cache": {
+            "duration": "infinite",
+            "strategy": "session"
+          },
           "template": "{{ if .SSHSession }} <b>{{ .UserName }}@{{ .HostName }}</b>{{ end }} "
         },
         {
@@ -96,9 +98,9 @@
             "branch_icon": " ",
             "commit_icon": " ",
             "tag_icon": " ",
+            "git_icon": "",
             "branch_template": "{{ truncE 25 .Branch }}",
             "fetch_status": true,
-            "fetch_stash_count": true,
             "fetch_upstream_icon": true
           },
           "template": " <p:nix_dim>on</> {{ if .Upstream }}{{ .UpstreamIcon }} {{ end }}<b>{{ .HEAD }}</b>{{ if and .Upstream .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} 󰏫 {{ .Working.String }}{{ end }}{{ if .Staging.Changed }}<p:nix_mint> 󰄬 {{ .Staging.String }}</>{{ end }}{{ if .StashCount }}<p:nix_cyan> 󰆓 {{ .StashCount }}</>{{ end }}"
@@ -137,37 +139,40 @@
             "pnpm_icon": "<p:nix_warn></>",
             "bun_icon": "<p:nix_peach></>"
           },
-          "template": "  {{ if .PackageManagerIcon }}{{ .PackageManagerIcon }} {{ end }}{{ .Full }} "
+          "template": "{{ if .Full }}  {{ if .PackageManagerIcon }}{{ .PackageManagerIcon }} {{ end }}{{ .Full }} {{ end }}"
         },
         {
           "type": "python",
           "style": "plain",
           "foreground": "p:nix_warn",
-          "template": "  {{ if .Error }}{{ .Error }}{{ else }}{{ if .Venv }}{{ .Venv }} {{ end }}{{ .Full }}{{ end }} "
+          "options": {
+            "display_mode": "context"
+          },
+          "template": "{{ if .Full }}  {{ if .Venv }}{{ .Venv }} {{ end }}{{ .Full }} {{ end }}"
         },
         {
           "type": "go",
           "style": "plain",
           "foreground": "p:nix_cyan",
-          "template": "  {{ or .Error .Full }} "
+          "template": "{{ if .Full }}  {{ .Full }} {{ end }}"
         },
         {
           "type": "rust",
           "style": "plain",
           "foreground": "p:nix_peach",
-          "template": "  {{ or .Error .Full }} "
+          "template": "{{ if .Full }}  {{ .Full }} {{ end }}"
         },
         {
           "type": "java",
           "style": "plain",
           "foreground": "p:nix_err",
-          "template": "  {{ or .Error .Full }} "
+          "template": "{{ if .Full }}  {{ .Full }} {{ end }}"
         },
         {
           "type": "dotnet",
           "style": "plain",
           "foreground": "p:nix_violet",
-          "template": "  {{ if .Unsupported }}{{ else }}{{ .Full }}{{ end }} "
+          "template": "{{ if .Unsupported }}   {{ else if .Full }}  {{ .Full }} {{ end }}"
         },
         {
           "type": "kubectl",
@@ -184,7 +189,11 @@
             "{{ if and (eq .State.String \"Discharging\") (le .Percentage 20) }}p:nix_err{{ end }}",
             "{{ if and (eq .State.String \"Discharging\") (le .Percentage 40) }}p:nix_warn{{ end }}"
           ],
-          "template": "{{ $s := .State.String }}{{ $p := .Percentage }}{{ if and (ne $s \"Full\") (or (lt $p 100) (eq $s \"Discharging\")) }} {{ index (ternary (list \"󰂆\" \"󰂈\" \"󰂉\" \"󰂊\" \"󰂅\") (list \"󰂃\" \"󰁼\" \"󰁾\" \"󰂀\" \"󰁹\") (eq $s \"Charging\")) (min 4 (div $p 20)) }} {{ $p }}% {{ end }}"
+          "cache": {
+            "duration": "1m",
+            "strategy": "device"
+          },
+          "template": "{{ $s := .State.String }}{{ $p := .Percentage }}{{ if and (ne $s \"Full\") (or (lt $p 100) (eq $s \"Discharging\")) }} {{ index (ternary (list \"󰂆\" \"󰂈\" \"󰂉\" \"󰂊\" \"󰂅\") (list \"󰂃\" \"󰁼\" \"󰁾\" \"󰂀\" \"󰁹\") (eq $s \"Charging\")) (min 4 (div (sub $p 1) 20)) }} {{ $p }}% {{ end }}"
         },
         {
           "type": "time",
@@ -212,7 +221,7 @@
           "options": {
             "always_enabled": true
           },
-          "template": "{{ if .Error }} {{ .Code }} {{ end }}"
+          "template": "{{ if .Error }} {{ .String }} {{ end }}"
         }
       ]
     }
